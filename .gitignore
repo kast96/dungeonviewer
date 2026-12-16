@@ -1,0 +1,29 @@
+# Local Dungeondraft collections and dictionary reports
+/assets/
+*.dungeondraft_pack
+/.atlas-audit/
+
+# Dependencies, packaged applications and logs
+node_modules/
+/dist/
+*.log
+
+# Local configuration and signing credentials
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.p8
+*.key
+
+# OS, editor and legacy Python files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+*.code-workspace
+__pycache__/
+*.pyc
+/catalog.sqlite*

@@ -1,0 +1,10 @@
+Bergamot Translator, @browsermt/bergamot-translator 0.4.9 (MPL-2.0)
+https://github.com/browsermt/bergamot-translator
+https://registry.npmjs.org/@browsermt/bergamot-translator/-/bergamot-translator-0.4.9.tgz
+The bundled worker/translator-worker.js uses Node file URL handling for Windows
+paths and paths with spaces. The other worker files are unmodified.
+See LICENSE for the Mozilla Public License.
+
+Bergamot English to Russian model, registry 0.3.3, enru (dev)
+https://storage.googleapis.com/bergamot-models-sandbox/0.3.3/registry.json
+https://storage.googleapis.com/bergamot-models-sandbox/0.3.3/enru/
