@@ -104,17 +104,8 @@ jobs:
             echo "::error::Release or tag $tag already exists"
             exit 1
           fi
-          repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          notes="$RUNNER_TEMP/release-notes.md"
-          cp "release/$tag.md" "$notes"
-          {
-            printf '\n\n### Исходный код (Source code)\n\n'
-            printf '[Посмотреть код](%s/tree/%s) · ' "$repo_url" "$GITHUB_SHA"
-            printf '[Скачать ZIP](%s/archive/%s.zip) · ' "$repo_url" "$GITHUB_SHA"
-            printf '[Скачать TAR.GZ](%s/archive/%s.tar.gz)\n' "$repo_url" "$GITHUB_SHA"
-          } >> "$notes"
           cd output
           files=("DungeonViewer-$version-Windows-x64.exe" "DungeonViewer-$version-macOS-x64.dmg" "DungeonViewer-$version-macOS-arm64.dmg")
           sha256sum "${files[@]}" > SHA256SUMS.txt
           gh release create "$tag" --draft --target "$GITHUB_SHA" --title "DungeonViewer $version" \
-            --notes-file "$notes" "${files[@]}" SHA256SUMS.txt
+            --notes-file "../release/$tag.md" "${files[@]}" SHA256SUMS.txt
