@@ -1,0 +1,104 @@
+name: DungeonViewer release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dungeonviewer-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: x64
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm run build
+      - name: Check packaged translator
+        shell: bash
+        run: |
+          node -e "const t=require('./dist/'+(process.platform==='darwin'?'mac/DungeonViewer.app/Contents/Resources':'windows/resources')+'/app/translation/service.js');t.translate(['The balcony.']).then(([s])=>require('node:assert').match(s,/[а-яё]/i)).finally(t.release)"
+      - name: Create macOS disk image
+        if: runner.os == 'macOS'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          app=dist/mac/DungeonViewer.app
+          codesign --verify --deep --strict "$app"
+          lipo -verify_arch ${{ matrix.arch }} "$app/Contents/MacOS/DungeonViewer"
+          ln -s /Applications dist/mac/Applications
+          mkdir -p output
+          image="output/DungeonViewer-$version-macOS-${{ matrix.arch }}.dmg"
+          hdiutil create -volname DungeonViewer -srcfolder dist/mac -format UDZO "$image"
+          hdiutil verify "$image"
+      - name: Create Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+          & $compiler "/DAppVersion=$version" release\windows.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.runner }}
+          path: output/*
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          path: output
+          pattern: installer-*
+          merge-multiple: true
+      - name: Create draft for the exact build commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er .version package.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1 || git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "::error::Release or tag $tag already exists"
+            exit 1
+          fi
+          cd output
+          files=("DungeonViewer-$version-Windows-x64.exe" "DungeonViewer-$version-macOS-x64.dmg" "DungeonViewer-$version-macOS-arm64.dmg")
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "DungeonViewer $version" \
+            --notes-file "../release/$tag.md" "${files[@]}" SHA256SUMS.txt
