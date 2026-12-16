@@ -62,7 +62,7 @@ dialog .art.light{background:#ddd}
 .empty main{text-align:center}
 </style>
 <body class="empty"><header><div><div class="brand"><img src="branding/logo.png" width="48" height="48" alt="">DungeonViewer</div>
-<nav><button id="packs">Паки</button><button id="objects">Все объекты</button></nav><div id="picker">
+<nav><button id="packs">Ассеты</button><button id="objects">Все объекты</button></nav><div id="picker">
 <div id="intro">
 <svg aria-hidden="true" width="60" height="52" viewBox="0 0 60 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M5 41V10Q5 6 9 6H23L30 13H51Q55 13 55 17V41Q55 45 51 45H9Q5 45 5 41Z" fill="#273932"/><path d="M5 20H55M30 26V38M24 32H36"/></svg>
 <h1>Откройте папку с ассетами</h1>
@@ -70,23 +70,23 @@ dialog .art.light{background:#ddd}
 <noscript>Для просмотра включите JavaScript и откройте DungeonViewer.html в браузере.</noscript>
 </div>
 <button id="folderButton" style="background:var(--mint);color:#14261f">Выбрать папку</button>
-<button id="filesButton">Выбрать паки</button>
+<button id="filesButton">Выбрать ассеты</button>
 <button id="refresh" hidden>Обновить</button>
 <input hidden id="folder" type="file" webkitdirectory multiple>
 <input hidden id="files" type="file" accept=".dungeondraft_pack,.txt" multiple></div></div></header>
 <main>
 <div class="row"><h1 id="heading">Все объекты</h1><span id="count"></span>
-<button id="translate" style="margin-left:auto;color:var(--mint)" hidden>Перевести все паки</button>
+<button id="translate" style="margin-left:auto;color:var(--mint)" hidden>Перевести все ассеты</button>
 <button id="stop" hidden>Остановить</button>
 <button id="rulesButton" hidden>Словарь</button></div>
 <div class="filters"><input type="search" id="query" aria-label="Поиск" placeholder="Поиск по названию, тегу или синониму">
-<select id="pack" aria-label="Пак"></select><select id="tag" aria-label="Тег"></select><select id="kind" aria-label="Тип"></select><button id="reset">Сбросить</button></div>
+<select id="pack" aria-label="Ассет"></select><select id="tag" aria-label="Тег"></select><select id="kind" aria-label="Тип"></select><button id="reset">Сбросить</button></div>
 <p id="translationStatus" role="status" style="color:var(--mint);margin-bottom:10px"></p><p id="errors"></p><p id="status" role="status"></p><div id="grid"></div>
 <div class="pager" hidden><button id="prev">← Назад</button><span id="page"></span><button id="next">Далее →</button></div>
 </main>
 <dialog><button id="close" aria-label="Закрыть">×</button><h2></h2><p id="original" class="muted"></p><div class="art"><img alt=""></div><button id="bg">Сменить фон</button><p id="location" style="margin-top:12px"></p><small id="path"></small><div class="chips"></div></dialog>
 <dialog id="rules"><h2>Словарь перевода</h2>
-<p>Одна строка на слово или фразу. После первого знака равенства укажите перевод, после второго — синонимы для поиска. Эти правила действуют для всех паков и важнее автоматического перевода.</p>
+<p>Одна строка на слово или фразу. После первого знака равенства укажите перевод, после второго — синонимы для поиска. Эти правила действуют для всех ассетов и важнее автоматического перевода.</p>
 <p class="muted" id="missing" style="max-height:90px;overflow:auto;margin-top:12px"></p>
 <textarea id="custom" spellcheck="false" aria-label="Правила перевода" placeholder="Roof=крыша=кровля крыши" style="width:100%;height:32vh;margin:16px 0;padding:14px;font:16px monospace"></textarea>
 <p id="ruleError"></p><button id="saveRules">Сохранить</button> <button id="cancelRules">Отмена</button></dialog>
@@ -140,7 +140,7 @@ function updateAction(){
  const button=$('#translate')
  button.hidden=!window.dungeonViewer||!objects.length
  button.disabled=!pending.size
- button.textContent=pending.size?'Перевести все паки · '+pending.size:untranslated.size?'Без перевода · '+untranslated.size:'Перевод завершён'
+ button.textContent=pending.size?'Перевести все ассеты · '+pending.size:untranslated.size?'Без перевода · '+untranslated.size:'Перевод завершён'
  button.title='Новые английские слова во всех названиях и тегах коллекции'
  $('#rulesButton').hidden=!objects.length
 }
@@ -444,7 +444,7 @@ async function render(){
   items=result.items;total=result.total
  }
  $('#count').textContent=total.toLocaleString('ru')
- $('#heading').textContent=isPack?'Паки':names[pack.value]||'Все объекты'
+ $('#heading').textContent=isPack?'Ассеты':names[pack.value]||'Все объекты'
  grid.classList.toggle('packs',isPack)
  urls.forEach(u=>URL.revokeObjectURL(u));urls=[]
  grid.replaceChildren(...items.map(item=>card(item,isPack)))
@@ -471,7 +471,7 @@ function init(data){
  $('#refresh').hidden=!window.dungeonViewer||!data.packs.length
  document.body.classList.toggle('empty', !data.packs.length)
  names=Object.fromEntries(catalog.packs.map(p=>[p.id,p.name]))
- optionList(pack,'Все паки',Object.entries(names))
+ optionList(pack,'Все ассеты',Object.entries(names))
  optionList(tag,'Все теги',Object.keys(catalog.tags).map(t=>[t,tagTitle(t)]))
  optionList(kind,'Все типы',Object.entries(catalog.kinds))
  $('#errors').textContent=catalog.errors.join(' • ')
@@ -521,7 +521,7 @@ function desktopFile(file){
 async function selectCollection(mode){
  const controls=document.querySelectorAll('#picker button,#translate,#rulesButton')
  controls.forEach(b=>b.disabled=true)
- $('#status').textContent='Ищу паки…'
+ $('#status').textContent='Ищу ассеты…'
  try{
   const result=await window.dungeonViewer.select(mode)
   $('#status').textContent=''

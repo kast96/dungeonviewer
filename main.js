@@ -44,7 +44,7 @@ handle('select', async mode => {
     if (!['folder','files'].includes(mode)) throw Error('Неизвестный режим')
     const result = await dialog.showOpenDialog(win, mode === 'folder'
       ? {title:'Выберите папку с ассетами',properties:['openDirectory']}
-      : {title:'Выберите паки',properties:['openFile','multiSelections'],
+      : {title:'Выберите ассеты',properties:['openFile','multiSelections'],
          filters:[{name:'Dungeondraft',extensions:['dungeondraft_pack']}]})
     if (result.canceled) return null
     selection = {mode, paths:result.filePaths}
